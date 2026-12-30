@@ -1,7 +1,7 @@
 class Node {
 
     int key;
-    int val; 
+    int val;
 
     Node next;
     Node prev;
@@ -15,53 +15,54 @@ class Node {
 class LRUCache {
 
     Map<Integer, Node> map;
+    int capacity;
 
     Node head = new Node(0, 0);
     Node tail = new Node(0, 0);
 
-    int capacity;
-
     public LRUCache(int capacity) {
 
-        map = new HashMap<>();
-
         this.capacity = capacity;
+        
+        map = new HashMap<>();
 
         head.next = tail;
         tail.prev = head;
-        
     }
     
     public int get(int key) {
 
-        if(!map.containsKey(key)) return -1;
+        if(!map.containsKey(key)){
+            return -1;
+        }
 
         Node node = map.get(key);
+
         remove(node);
         insert(node);
 
         return node.val;
+        
     }
     
     public void put(int key, int value) {
 
         if(map.containsKey(key)){
-            Node node = map.get(key);
-            remove(node);
+            remove(map.get(key));
         }
-        else if(map.size() == capacity){
+        if(map.size() == capacity){
             remove(tail.prev);
         }
 
         Node node = new Node(key, value);
-
         insert(node);
+        
     }
 
     public void insert(Node node){
 
         node.next = head.next;
-        node.prev = head;
+        node.prev = head; 
 
         head.next.prev = node;
         head.next = node;
@@ -71,8 +72,8 @@ class LRUCache {
 
     public void remove(Node node){
 
+        node.next.prev = node.prev;
         node.prev.next = node.next;
-        node.next.prev = node.prev; 
 
         map.remove(node.key);
     }
